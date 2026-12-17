@@ -11,7 +11,7 @@ FixFlow is a full-stack task management application built using the MERN stack. 
 - Search tasks by title, description and category.
 - Filter tasks by status.
 - Dashboard statistics for total, pending, in-progress and completed tasks.
-- Responsive interface for desktop and mobile.
+- Responsive interface for desktop and mobile devices.
 - MongoDB persistence using Mongoose.
 - Backend input validation and centralized error handling.
 - RESTful API architecture.
@@ -29,7 +29,7 @@ FixFlow is a full-stack task management application built using the MERN stack. 
 ### Backend
 - Node.js
 - Express.js
-- MongoDB
+- MongoDB Atlas
 - Mongoose
 
 ### Testing and Development
@@ -38,17 +38,18 @@ FixFlow is a full-stack task management application built using the MERN stack. 
 - Supertest
 - Git and GitHub
 - Visual Studio Code
-- CodeZero (AI-assisted development)
+- CodeZero with GitHub Copilot CLI
 
 ## Project Structure
 
 ```text
-
 FixFlow/
+│
 ├── client/
 │   ├── public/
 │   │   ├── favicon.svg
 │   │   └── icons.svg
+│   │
 │   ├── src/
 │   │   ├── assets/
 │   │   │   ├── hero.png
@@ -58,6 +59,7 @@ FixFlow/
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
+│   │
 │   ├── .gitignore
 │   ├── eslint.config.js
 │   ├── index.html
@@ -65,6 +67,7 @@ FixFlow/
 │   ├── package.json
 │   ├── README.md
 │   └── vite.config.js
+│
 ├── server/
 │   ├── config/
 │   │   └── db.js
@@ -82,6 +85,7 @@ FixFlow/
 │   ├── server.js
 │   ├── package-lock.json
 │   └── package.json
+│
 ├── screenshots/
 │   ├── Mobile Overview 1.png
 │   ├── Mobile Overview 2.png
@@ -89,17 +93,20 @@ FixFlow/
 │   ├── My Profile.png
 │   ├── My Tasks.png
 │   └── Overview.png
+│
 ├── .env.example
 ├── .gitignore
 └── README.md
 ```
+
+*Note: Environment files containing actual credentials, installed dependencies, Git metadata and generated build output are excluded from this structure.*
 
 ## Installation and Setup
 
 ### Prerequisites
 
 - Node.js and npm
-- MongoDB Atlas account or MongoDB instance
+- MongoDB Atlas account or a MongoDB instance
 - Git
 
 ### 1. Clone the repository
@@ -177,6 +184,17 @@ Base URL:
 | PUT | `/api/tasks/:id` | Update an existing task |
 | DELETE | `/api/tasks/:id` | Delete a task |
 
+### Query Parameters
+
+The GET endpoint supports the following optional query parameters:
+
+| Parameter | Description |
+|---|---|
+| `status` | Filter tasks by status |
+| `priority` | Filter tasks by priority |
+| `category` | Filter tasks by category |
+| `search` | Search task titles and descriptions |
+
 ### Health Check
 
 | Method | Endpoint | Description |
@@ -192,40 +210,48 @@ Base URL:
 - `category`: Task category.
 - `dueDate`: Optional due date.
 
+Default values are provided for status, priority and category by the Mongoose schema.
+
 ## Testing
 
 Backend automated tests use Node.js's built-in test runner, Node.js assertions and Supertest.
 
-Run the complete test suite:
+### Run the complete test suite
+
+From the server directory:
 
 ```bash
-cd server
 npm test
 ```
 
 ### Current Test Results
 
-**10 tests passed, 0 failed.**
+**14 tests passed, 0 failed.**
 
-The test suite includes:
+The test suite covers:
 
 - API health check.
 - Retrieving all tasks.
+- Searching with regular-expression special characters.
 - Creating a task.
 - Rejecting an empty task title.
-- Updating a task.
-- Rejecting an invalid task ID.
+- Rejecting a non-string task title.
+- Updating an existing task.
+- Rejecting empty update bodies.
+- Rejecting missing update bodies.
+- Rejecting unsupported update fields.
+- Rejecting invalid task IDs.
 - Deleting a task.
 - Handling unknown routes.
-- Rejecting a non-string task title.
-- MongoDB integration test covering task creation, retrieval and deletion.
+- MongoDB integration testing.
 
 ### Testing Approach
 
-- Nine API tests primarily use mocked Mongoose model operations to test endpoint behaviour and validation.
-- One integration test connects to MongoDB Atlas and verifies actual task persistence, retrieval and deletion.
+- Thirteen API tests primarily use mocked Mongoose model operations to verify endpoint behaviour, validation, search handling and error responses.
+- One MongoDB integration test connects to MongoDB Atlas and verifies actual task creation, retrieval, updating and deletion.
+- The integration test uses a temporary test record and removes it after execution.
 
-The integration test uses a temporary test record and removes it after execution.
+The MongoDB integration test requires a valid database connection configured through the root `.env` file.
 
 ### Frontend Production Build
 
@@ -234,7 +260,6 @@ The React frontend was verified using the Vite production build.
 - Build command: `npm run build`
 - Result: Successful
 - Modules transformed: 17
-- Build time: 860 ms
 
 ## Validation and Error Handling
 
@@ -242,26 +267,35 @@ The React frontend was verified using the Vite production build.
 - Task title is limited to 100 characters.
 - Description is limited to 500 characters.
 - Task status and priority are restricted to predefined values.
+- Empty and unsupported update payloads are rejected.
+- Search input is escaped before being used in regular expressions.
 - Invalid task IDs are rejected.
 - Missing tasks return HTTP 404.
 - Mongoose validation and casting errors are handled centrally.
 - Unknown routes return HTTP 404.
 - API responses use structured JSON with success and error messages.
+- Frontend API response handling checks HTTP status and safely parses response bodies.
 
 ## Screenshots
 
 ### Dashboard Overview
+
 ![FixFlow Dashboard](screenshots/Overview.png)
 
 ### My Tasks
+
 ![My Tasks](screenshots/My%20Tasks.png)
 
 ### My Profile
+
 ![My Profile](screenshots/My%20Profile.png)
 
 ### Mobile Responsive Views
+
 ![Mobile Overview 1](screenshots/Mobile%20Overview%201.png)
+
 ![Mobile Overview 2](screenshots/Mobile%20Overview%202.png)
+
 ![Mobile Overview 3](screenshots/Mobile%20Overview%203.png)
 
 ## Current Limitations
@@ -270,24 +304,48 @@ The React frontend was verified using the Vite production build.
 - Profile information is displayed locally and is not connected to a user account.
 - Settings currently include a session-based compact-view preference.
 - The frontend currently uses a local API URL.
+- The frontend form does not currently expose the optional due-date field.
 - Deployment configuration has not yet been implemented.
 - Automated API tests primarily use mocked database operations; only the dedicated integration test uses a live MongoDB connection.
 
 ## AI-Assisted Development
 
-CodeZero was used as an AI-assisted development and code-review tool during the development of FixFlow.
+CodeZero, using GitHub Copilot CLI, was used as an AI-assisted development and code-review tool during FixFlow development. Proposed changes were reviewed and independently verified before being retained.
 
 ### Activity 1 — Backend Code Review and Validation
 
-- Used CodeZero to review `server/controllers/taskController.js`.
-- Reviewed suggestions for safer search handling and update-payload validation.
-- CodeZero helped modify the controller to escape regular-expression special characters in search queries and reject empty or unsupported update payloads.
-- Independently reviewed the changes and ran API validation checks.
-- Executed the complete backend test suite, including the MongoDB integration test.
+- Used CodeZero to inspect `server/controllers/taskController.js`.
+- Reviewed recommendations for safer search handling and update-payload validation.
+- Applied regular-expression escaping for search queries.
+- Added validation to reject empty or unsupported update payloads.
+- Independently ran the backend test suite and MongoDB integration test.
 
-**Outcome:** All 10 backend tests passed with 0 failures.
+**Outcome:** Backend search handling and update validation were improved. The expanded backend test suite subsequently passed all 14 tests.
 
-AI-generated suggestions were reviewed, and the resulting changes were independently tested before being retained.
+### Activity 2 — Frontend API Response Handling
+
+- Used CodeZero to review API response handling in `client/src/App.jsx`.
+- Added a shared `readApiResponse()` helper to read and parse API responses safely.
+- Applied the helper to GET, POST, PUT and DELETE requests.
+- Independently verified the frontend production build.
+- Manually tested task creation, editing, status updates, searching, filtering and deletion.
+
+**Outcome:** The production build succeeded, and all manually tested task-management workflows worked correctly.
+
+### Activity 3 — Automated Regression Testing
+
+- Used CodeZero to identify missing test coverage in the backend controller.
+- Added tests for regular-expression special characters in search queries.
+- Added tests for empty, missing and unsupported update payloads.
+- Strengthened assertions for valid task updates and Mongoose update options.
+- Extended the MongoDB integration test to verify that updated task values persist in the database.
+- Reviewed the test changes and independently ran the complete backend test suite.
+
+**Outcome:** The expanded backend test suite passed all 14 tests with zero failures, including the MongoDB integration test.
+
+### Independent Verification
+
+AI-generated suggestions were reviewed before application. Build results, automated tests, database integration and user-facing functionality were independently checked rather than assuming generated code was correct.
 
 ## Author
 
@@ -296,3 +354,5 @@ AI-generated suggestions were reviewed, and the resulting changes were independe
 B.Tech – Computer Science and Engineering (Data Science)
 
 GitHub: [AvniSingh12](https://github.com/AvniSingh12)
+
+Project Repository: [FixFlow](https://github.com/AvniSingh12/FixFlow)

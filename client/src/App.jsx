@@ -12,6 +12,33 @@ const initialForm = {
   category: 'Development',
 }
 
+async function readApiResponse(response, fallbackMessage) {
+  const responseText = await response.text()
+  let result
+
+  if (responseText) {
+    try {
+      result = JSON.parse(responseText)
+    } catch {
+      if (response.ok) {
+        throw new Error(fallbackMessage)
+      }
+    }
+  }
+
+  if (!response.ok || !result?.success) {
+    const message = result?.message
+    throw new Error(
+      message ||
+        (response.ok
+          ? fallbackMessage
+          : `${fallbackMessage} (HTTP ${response.status})`)
+    )
+  }
+
+  return result
+}
+
 function App() {
   const [tasks, setTasks] = useState([])
   const [loading, setLoading] = useState(true)
@@ -30,11 +57,7 @@ function App() {
     try {
       setError('')
       const response = await fetch(API_URL)
-      const result = await response.json()
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Could not load tasks')
-      }
+      const result = await readApiResponse(response, 'Could not load tasks')
 
       setTasks(result.data || [])
     } catch (err) {
@@ -91,11 +114,7 @@ function App() {
         }
       )
 
-      const result = await response.json()
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Could not save task')
-      }
+      const result = await readApiResponse(response, 'Could not save task')
 
       if (isEditing) {
         setTasks(current =>
@@ -125,11 +144,7 @@ function App() {
         body: JSON.stringify({ status }),
       })
 
-      const result = await response.json()
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Could not update task')
-      }
+      const result = await readApiResponse(response, 'Could not update task')
 
       setTasks(current =>
         current.map(item =>
@@ -151,11 +166,7 @@ function App() {
         method: 'DELETE',
       })
 
-      const result = await response.json()
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Could not delete task')
-      }
+      await readApiResponse(response, 'Could not delete task')
 
       setTasks(current => current.filter(task => task._id !== id))
     } catch (err) {

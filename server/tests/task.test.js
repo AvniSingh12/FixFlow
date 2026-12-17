@@ -36,6 +36,29 @@ test("GET /api/tasks should return all tasks", async (t) => {
   assert.equal(response.body.data[0].title, "Test task");
 });
 
+test("GET /api/tasks should escape regex special characters in search", async (t) => {
+  const escapedSearch = "\\[\\.\\*\\(";
+
+  t.mock.method(Task, "find", (filter) => {
+    assert.deepEqual(filter, {
+      $or: [
+        { title: { $regex: escapedSearch, $options: "i" } },
+        { description: { $regex: escapedSearch, $options: "i" } },
+      ],
+    });
+
+    return { sort: async () => [] };
+  });
+
+  const response = await request(app)
+    .get("/api/tasks")
+    .query({ search: "[.*(" });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.success, true);
+  assert.equal(response.body.count, 0);
+});
+
 // 3. Create a task
 test("POST /api/tasks should create a task", async (t) => {
   t.mock.method(Task, "create", async (taskData) => ({
@@ -75,11 +98,24 @@ test("POST /api/tasks should reject an empty title", async () => {
 test("PUT /api/tasks/:id should update a task", async (t) => {
   const taskId = "507f1f77bcf86cd799439011";
 
-  t.mock.method(Task, "findByIdAndUpdate", async () => ({
-    _id: taskId,
-    title: "Updated test task",
-    status: "Completed",
-  }));
+  t.mock.method(
+    Task,
+    "findByIdAndUpdate",
+    async (receivedId, updates, options) => {
+      assert.equal(receivedId, taskId);
+      assert.deepEqual(updates, {
+        title: "Updated test task",
+        status: "Completed",
+      });
+      assert.deepEqual(options, { new: true, runValidators: true });
+
+      return {
+        _id: taskId,
+        title: "Updated test task",
+        status: "Completed",
+      };
+    }
+  );
 
   const response = await request(app)
     .put(`/api/tasks/${taskId}`)
@@ -91,6 +127,37 @@ test("PUT /api/tasks/:id should update a task", async (t) => {
   assert.equal(response.status, 200);
   assert.equal(response.body.success, true);
   assert.equal(response.body.data.title, "Updated test task");
+});
+
+test("PUT /api/tasks/:id should reject an empty update body", async () => {
+  const taskId = "507f1f77bcf86cd799439011";
+  const response = await request(app)
+    .put(`/api/tasks/${taskId}`)
+    .send({});
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.success, false);
+  assert.equal(response.body.message, "No valid update fields supplied");
+});
+
+test("PUT /api/tasks/:id should reject a missing update body", async () => {
+  const taskId = "507f1f77bcf86cd799439011";
+  const response = await request(app).put(`/api/tasks/${taskId}`);
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.success, false);
+  assert.equal(response.body.message, "No valid update fields supplied");
+});
+
+test("PUT /api/tasks/:id should reject unsupported update fields", async () => {
+  const taskId = "507f1f77bcf86cd799439011";
+  const response = await request(app)
+    .put(`/api/tasks/${taskId}`)
+    .send({ unsupported: "value" });
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.success, false);
+  assert.equal(response.body.message, "No valid update fields supplied");
 });
 
 // 6. Reject an invalid task ID

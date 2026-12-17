@@ -42,6 +42,27 @@ test("MongoDB should save, retrieve, and delete a task", async () => {
     assert.equal(savedTask.title, testTask.title);
     assert.equal(savedTask.status, "Pending");
 
+    const updatedTitle = `${testTask.title} Updated`;
+    const updatedTask = await Task.findByIdAndUpdate(
+      testTask._id,
+      {
+        title: updatedTitle,
+        status: "Completed",
+      },
+      {
+        returnDocument: "after",
+        runValidators: true,
+      }
+    );
+
+    assert.ok(updatedTask, "Task should be updated in MongoDB");
+
+    const persistedTask = await Task.findById(testTask._id);
+
+    assert.ok(persistedTask, "Updated task should exist in MongoDB");
+    assert.equal(persistedTask.title, updatedTitle);
+    assert.equal(persistedTask.status, "Completed");
+
     // Delete the test task
     await Task.findByIdAndDelete(testTask._id);
 
