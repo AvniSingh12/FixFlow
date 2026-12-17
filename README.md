@@ -105,7 +105,7 @@ FixFlow/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/FixFlow.git
+git clone https://github.com/AvniSingh12/FixFlow.git
 cd FixFlow
 ```
 
@@ -227,6 +227,15 @@ The test suite includes:
 
 The integration test uses a temporary test record and removes it after execution.
 
+### Frontend Production Build
+
+The React frontend was verified using the Vite production build.
+
+- Build command: `npm run build`
+- Result: Successful
+- Modules transformed: 17
+- Build time: 860 ms
+
 ## Validation and Error Handling
 
 - Task title is required.
@@ -266,11 +275,19 @@ The integration test uses a temporary test record and removes it after execution
 
 ## AI-Assisted Development
 
-AI-assisted development tools were used during the development and review process.
+CodeZero was used as an AI-assisted development and code-review tool during the development of FixFlow.
 
-The CodeZero development activities, prompts, suggestions, independent verification steps and outcomes should be documented here based on the actual activities performed.
+### Activity 1 — Backend Code Review and Validation
 
-The documentation will distinguish between AI-generated suggestions and code or functionality independently implemented, reviewed and tested.
+- Used CodeZero to review `server/controllers/taskController.js`.
+- Reviewed suggestions for safer search handling and update-payload validation.
+- CodeZero helped modify the controller to escape regular-expression special characters in search queries and reject empty or unsupported update payloads.
+- Independently reviewed the changes and ran API validation checks.
+- Executed the complete backend test suite, including the MongoDB integration test.
+
+**Outcome:** All 10 backend tests passed with 0 failures.
+
+AI-generated suggestions were reviewed, and the resulting changes were independently tested before being retained.
 
 ## Author
 
